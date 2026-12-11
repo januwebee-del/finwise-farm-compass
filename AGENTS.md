@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## AquaWise rules
+- All biological guideline values live only in src/lib/speciesData.ts (entry = optimal, tolerance, source, confidence); why: single auditable data source.
+- A `null` density entry means no verified data: UI shows the extension-officer message, never an estimate; why: user requirement.
+- Formulas live in src/lib/calc.ts and are covered by src/test/calc.test.ts; why: keep math testable and separate from UI.
+- Form passes inputs to /results via URL search params; no backend or auth; why: user asked for a simple frontend-only app.

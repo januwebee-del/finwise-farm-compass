@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Fish } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -81,11 +82,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "AquaWise — Aquaculture decision support" },
+      { name: "description", content: "Stocking, water quality and feeding guidelines for small-scale fish farmers." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "AquaWise — Aquaculture decision support" },
+      { property: "og:description", content: "Stocking, water quality and feeding guidelines for small-scale fish farmers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -95,6 +96,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -124,7 +127,20 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <header className="bg-ocean text-primary-foreground">
+        <nav className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <Fish className="size-5" aria-hidden /> AquaWise
+          </Link>
+          <div className="flex gap-4 text-sm font-medium">
+            <Link to="/" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }} activeOptions={{ exact: true }}>Calculator</Link>
+            <Link to="/about" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }}>About</Link>
+          </div>
+        </nav>
+      </header>
+      <main className="mx-auto max-w-xl px-4 pb-16 pt-5">
+        <Outlet />
+      </main>
     </QueryClientProvider>
   );
 }
