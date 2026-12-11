@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
-import { AlertTriangle, ArrowLeft, Droplets, Fish, Info, Lightbulb, Scale, Utensils } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FolderPlus, Droplets, Fish, Info, Lightbulb, Scale, Utensils } from "lucide-react";
 import type { ReactNode } from "react";
 import { computeResults } from "@/lib/calc";
+import { SaveCycle } from "@/components/SaveCycle";
 import { fmtRange } from "@/lib/format";
 import {
   LABELS, PURPOSES, PURPOSE_TIPS, SOURCES, SPECIES, STAGES, SYSTEMS, SYSTEM_TIPS,
@@ -150,6 +151,10 @@ function Results() {
         <ul className="space-y-2 text-sm">
           {warnings.map((w) => <li key={w} className="rounded-lg bg-warning px-3 py-2 text-warning-foreground">{w}</li>)}
         </ul>
+      </Card>
+
+      <Card icon={<FolderPlus className="size-5" />} title="Save this farm cycle">
+        <SaveCycle search={{ species, stage, system, purpose, volume: s.volume, depth: s.depth }} defaultName={`${LABELS.species[species].split(" (")[0]} ${LABELS.stage[stage].toLowerCase()}`} />
       </Card>
 
       <p className="text-xs text-muted-foreground">
