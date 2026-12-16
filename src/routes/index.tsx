@@ -1,126 +1,120 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { LABELS, PURPOSES, SPECIES, STAGES, SYSTEMS, type Purpose, type Species, type Stage, type System } from "@/lib/speciesData";
-import { volumeFromDims } from "@/lib/calc";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ChevronRight, Droplets, Fish, Folder, Layers, Plus, Utensils } from "lucide-react";
+import type { ReactNode } from "react";
+import { computeResults, cycleDay } from "@/lib/calc";
+import { groupByFolder, loadCycles, type Cycle } from "@/lib/cycles";
+import { fmtRange } from "@/lib/format";
+import { LABELS, PURPOSES, SPECIES, STAGES, SYSTEMS } from "@/lib/speciesData";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AquaWise — Plan your fish stocking" },
-      { name: "description", content: "Enter species, life stage, system and unit size to get stocking, water quality and feeding guidelines." },
-      { property: "og:title", content: "AquaWise — Plan your fish stocking" },
-      { property: "og:description", content: "Stocking, water quality and feeding guidelines for small-scale fish farmers." },
+      { title: "Dashboard — AquaWise" },
+      { name: "description", content: "Your fish farm at a glance: saved farm cycles, folders and today's feeding plan for each cycle." },
+      { property: "og:title", content: "Dashboard — AquaWise" },
+      { property: "og:description", content: "Saved farm cycles, folders and today's feeding plan at a glance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: Dashboard,
 });
 
-type Mode = "dims" | "area" | "volume";
-const fieldCls =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40";
+const is = <T extends string>(list: readonly T[], v: string): v is T => (list as readonly string[]).includes(v);
 
-function Index() {
-  const navigate = useNavigate();
-  const [species, setSpecies] = useState<Species>("nile_tilapia");
-  const [stage, setStage] = useState<Stage>("growout");
-  const [system, setSystem] = useState<System>("pond");
-  const [purpose, setPurpose] = useState<Purpose>("commercial");
-  const [mode, setMode] = useState<Mode>("dims");
-  const [vals, setVals] = useState({ length: "", width: "", depth: "", area: "", volume: "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+function feedingFor(c: Cycle) {
+  const s = c.search;
+  if (!is(SPECIES, s.species) || !is(STAGES, s.stage) || !is(SYSTEMS, s.system) || !is(PURPOSES, s.purpose)) return null;
+  const { feed } = computeResults({ species: s.species, stage: s.stage, system: s.system, purpose: s.purpose, volume: s.volume, depth: s.depth });
+  return { feed, species: LABELS.species[s.species].split(" (")[0] ?? "", stage: LABELS.stage[s.stage] };
+}
 
-  const needed: Record<Mode, (keyof typeof vals)[]> = {
-    dims: ["length", "width", "depth"],
-    area: ["area", "depth"],
-    volume: ["volume", "depth"],
-  };
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const errs: Record<string, string> = {};
-    const num: Record<string, number> = {};
-    for (const k of needed[mode]) {
-      const raw = vals[k].trim();
-      const v = Number(raw);
-      if (raw === "" || Number.isNaN(v)) errs[k] = "Enter a number";
-      else if (v <= 0) errs[k] = "Must be greater than 0";
-      else if (v > 1_000_000) errs[k] = "Value is too large";
-      else num[k] = v;
-    }
-    setErrors(errs);
-    if (Object.keys(errs).length) return;
-    const depth = num["depth"] ?? 0;
-    const volume =
-      mode === "dims"
-        ? volumeFromDims(num["length"] ?? 0, num["width"] ?? 0, depth)
-        : mode === "area"
-          ? (num["area"] ?? 0) * depth
-          : (num["volume"] ?? 0);
-    void navigate({ to: "/results", search: { species, stage, system, purpose, volume: +volume.toFixed(3), depth } });
-  }
-
-  const numField = (k: keyof typeof vals, label: string) => (
-    <div key={k}>
-      <label htmlFor={k} className="mb-1 block text-sm font-medium">{label}</label>
-      <input
-        id={k}
-        type="number"
-        inputMode="decimal"
-        min="0"
-        step="any"
-        value={vals[k]}
-        onChange={(e) => setVals({ ...vals, [k]: e.target.value })}
-        aria-invalid={!!errors[k]}
-        className={fieldCls + (errors[k] ? " border-destructive" : "")}
-      />
-      {errors[k] && <p className="mt-1 text-xs text-destructive">{errors[k]}</p>}
+function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border bg-card p-3 shadow-xs">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{icon}{label}</p>
+      <p className="mt-1 text-2xl font-bold tracking-tight">{value}</p>
     </div>
   );
+}
 
-  const select = <T extends string>(id: string, label: string, value: T, opts: readonly T[], names: Record<T, string>, set: (v: T) => void) => (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{label}</label>
-      <select id={id} value={value} onChange={(e) => set(e.target.value as T)} className={fieldCls}>
-        {opts.map((o) => <option key={o} value={o}>{names[o]}</option>)}
-      </select>
-    </div>
-  );
+function Dashboard() {
+  const [cycles, setCycles] = useState<Cycle[] | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => { setCycles(loadCycles()); setNow(new Date()); }, []);
+  const list = cycles ?? [];
+  const groups = groupByFolder(list);
+  const totalVolume = list.reduce((a, c) => a + (Number(c.search.volume) || 0), 0);
+  const speciesCount = new Set(list.map((c) => c.search.species)).size;
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight">Plan your culture unit</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Get general stocking, water quality and feeding guidelines.</p>
-      <form onSubmit={submit} noValidate className="mt-5 space-y-5">
-        <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-xs">
-          {select("species", "Species", species, SPECIES, LABELS.species, setSpecies)}
-          {select("stage", "Life stage", stage, STAGES, LABELS.stage, setStage)}
-          {select("system", "Culture system", system, SYSTEMS, LABELS.system, setSystem)}
-          {select("purpose", "Farming purpose", purpose, PURPOSES, LABELS.purpose, setPurpose)}
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-ocean p-4 text-primary-foreground">
+        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <p className="mt-1 text-sm opacity-90">Your farm cycles and feeding plan at a glance.</p>
+        <Link to="/calculator" className="mt-3 inline-flex h-11 items-center gap-2 rounded-lg bg-card px-4 text-sm font-semibold text-primary">
+          <Plus className="size-4" />New recommendation
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Stat icon={<Layers className="size-4" />} label="Farm cycles" value={String(list.length)} />
+        <Stat icon={<Folder className="size-4" />} label="Folders" value={String(groups.length)} />
+        <Stat icon={<Droplets className="size-4" />} label="Water volume" value={fmtRange({ min: totalVolume, max: totalVolume }, "m³")} />
+        <Stat icon={<Fish className="size-4" />} label="Species" value={String(speciesCount)} />
+      </div>
+
+      <section className="rounded-2xl border bg-card p-4 shadow-xs">
+        <h2 className="mb-1 flex items-center gap-2 font-semibold text-primary"><Utensils className="size-5" />Feeding today</h2>
+        {cycles !== null && list.length === 0 && (
+          <p className="py-3 text-sm text-muted-foreground">
+            No farm cycles yet. <Link to="/calculator" className="font-medium text-primary underline">Get a recommendation</Link> and save it to see its feeding plan here.
+          </p>
+        )}
+        <ul className="divide-y">
+          {list.map((c) => {
+            const f = feedingFor(c);
+            const day = now ? cycleDay(c.startDate, now) : null;
+            return (
+              <li key={c.id}>
+                <Link to="/results" search={c.search} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{c.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {f ? `${f.species} · ${f.stage}` : "Unknown species"} · {day ? `day ${day}` : `starts ${c.startDate}`}
+                    </p>
+                    {f && (
+                      <p className="mt-1 text-sm">
+                        {f.feed.feedType}
+                        <span className="block text-xs text-muted-foreground">
+                          {fmtRange(f.feed.frequency.optimal, "meals/day")} · {fmtRange(f.feed.rate.optimal, "% body weight/day")} · protein {fmtRange(f.feed.protein.optimal, "%")}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {groups.length > 0 && (
+        <section className="rounded-2xl border bg-card p-4 shadow-xs">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold text-primary"><Folder className="size-5" />Folders</h2>
+          <ul className="divide-y text-sm">
+            {groups.map(([folder, items]) => (
+              <li key={folder} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-2">
+                <span className="truncate font-medium">{folder}</span>
+                <span className="text-muted-foreground">{items.length} {items.length === 1 ? "cycle" : "cycles"}</span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/cycles" className="mt-2 inline-block text-sm font-medium text-primary underline">Manage saved cycles</Link>
         </section>
-        <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-xs">
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">Unit size</legend>
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="radiogroup">
-              {([["dims", "L × W × D"], ["area", "Area"], ["volume", "Volume"]] as const).map(([m, l]) => (
-                <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => { setMode(m); setErrors({}); }}
-                  className={"rounded-md py-2 text-sm font-medium transition " + (mode === m ? "bg-card text-primary shadow-xs" : "text-muted-foreground")}>
-                  {l}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="grid grid-cols-2 gap-3">
-            {mode === "dims" && <>{numField("length", "Length (m)")}{numField("width", "Width (m)")}</>}
-            {mode === "area" && numField("area", "Area (m²)")}
-            {mode === "volume" && numField("volume", "Volume (m³)")}
-            {numField("depth", "Water depth (m)")}
-          </div>
-        </section>
-        <Button type="submit" size="lg" className="h-12 w-full bg-ocean text-base">Get recommendations</Button>
-      </form>
+      )}
     </div>
   );
 }

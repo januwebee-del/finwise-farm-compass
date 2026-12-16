@@ -28,7 +28,6 @@ export interface FeedGuideline {
   protein: Guideline; // % crude protein
   frequency: Guideline; // meals per day
   rate: Guideline; // % body weight per day
-  targetWeight: Guideline; // g per fish at end of stage
 }
 export interface WaterQuality {
   temperature: Guideline; // °C
@@ -136,7 +135,6 @@ const feed = (
   p: [number, number],
   f: [number, number],
   rate: [number, number],
-  wt: number,
   s: SourceKey,
   c: Confidence,
 ): FeedGuideline => ({
@@ -144,7 +142,6 @@ const feed = (
   protein: g(r(p[0], p[1]), r(p[0] - 5, p[1] + 5), s, c),
   frequency: g(r(f[0], f[1]), r(1, f[1] + 2), s, c),
   rate: g(r(rate[0], rate[1]), r(undefined, rate[1] * 1.25), s, c),
-  targetWeight: g(r(wt, wt), r(wt, wt), s, c),
 });
 
 export const speciesData: Record<Species, SpeciesEntry> = {
@@ -159,23 +156,23 @@ export const speciesData: Record<Species, SpeciesEntry> = {
     },
     stages: {
       fry: {
-        feed: feed("Fine powder / crumble starter (≤0.5 mm)", [40, 45], [6, 8], [10, 20], 1, "elsayed", "high"),
+        feed: feed("Fine powder / crumble starter (≤0.5 mm)", [40, 45], [6, 8], [10, 20], "elsayed", "high"),
         density: { pond: dn(20, 50, 100, "worldfish_gift", "medium"), tank: dn(50, 100, 200, "elsayed", "medium"), cage: null, biofloc: dn(50, 150, 200, "avnimelech", "low") },
       },
       fingerling: {
-        feed: feed("Crumble / 1 mm starter pellet", [35, 40], [4, 6], [6, 10], 10, "elsayed", "high"),
+        feed: feed("Crumble / 1 mm starter pellet", [35, 40], [4, 6], [6, 10], "elsayed", "high"),
         density: { pond: dn(5, 10, 20, "worldfish_gift", "medium"), tank: dn(30, 60, 100, "elsayed", "medium"), cage: dn(50, 100, 200, "elsayed", "medium"), biofloc: dn(30, 60, 100, "avnimelech", "medium") },
       },
       juvenile: {
-        feed: feed("2 mm floating pellet", [30, 35], [3, 4], [3, 5], 50, "elsayed", "high"),
+        feed: feed("2 mm floating pellet", [30, 35], [3, 4], [3, 5], "elsayed", "high"),
         density: { pond: dn(3, 5, 10, "worldfish_gift", "medium"), tank: dn(20, 40, 60, "elsayed", "medium"), cage: dn(30, 60, 100, "elsayed", "medium"), biofloc: dn(20, 40, 60, "avnimelech", "medium") },
       },
       growout: {
-        feed: feed("3–4 mm floating pellet", [25, 30], [2, 3], [1.5, 3], 400, "fao_tilapia", "high"),
+        feed: feed("3–4 mm floating pellet", [25, 30], [2, 3], [1.5, 3], "fao_tilapia", "high"),
         density: { pond: dn(1, 3, 5, "fao_tilapia", "high"), tank: dn(10, 25, 50, "elsayed", "medium"), cage: dn(25, 50, 80, "fao_tilapia", "medium"), biofloc: dn(10, 30, 50, "avnimelech", "medium") },
       },
       broodstock: {
-        feed: feed("Broodstock pellet (vitamin-enriched)", [30, 35], [2, 2], [1, 2], 500, "elsayed", "medium"),
+        feed: feed("Broodstock pellet (vitamin-enriched)", [30, 35], [2, 2], [1, 2], "elsayed", "medium"),
         density: { pond: dn(0.3, 0.5, 1, "worldfish_gift", "medium"), tank: dn(2, 4, 6, "elsayed", "low"), cage: null, biofloc: null },
       },
     },
@@ -191,23 +188,23 @@ export const speciesData: Record<Species, SpeciesEntry> = {
     },
     stages: {
       fry: {
-        feed: feed("Artemia / fine starter powder", [45, 50], [6, 8], [10, 15], 1, "fao_clarias", "high"),
+        feed: feed("Artemia / fine starter powder", [45, 50], [6, 8], [10, 15], "fao_clarias", "high"),
         density: { pond: dn(50, 100, 150, "fao_clarias", "medium"), tank: dn(200, 500, 1000, "fao_clarias", "medium"), cage: null, biofloc: null },
       },
       fingerling: {
-        feed: feed("Sinking/floating crumble 1–1.5 mm", [40, 45], [4, 6], [5, 8], 10, "fao_clarias", "high"),
+        feed: feed("Sinking/floating crumble 1–1.5 mm", [40, 45], [4, 6], [5, 8], "fao_clarias", "high"),
         density: { pond: dn(10, 20, 50, "fao_clarias", "medium"), tank: dn(100, 200, 300, "fao_clarias", "medium"), cage: null, biofloc: null },
       },
       juvenile: {
-        feed: feed("2–3 mm floating pellet", [38, 42], [3, 4], [3, 5], 100, "fao_clarias", "high"),
+        feed: feed("2–3 mm floating pellet", [38, 42], [3, 4], [3, 5], "fao_clarias", "high"),
         density: { pond: dn(5, 10, 20, "fao_clarias", "medium"), tank: dn(50, 100, 150, "fao_clarias", "medium"), cage: null, biofloc: dn(50, 100, 150, "avnimelech", "low") },
       },
       growout: {
-        feed: feed("4–6 mm floating pellet", [30, 35], [2, 2], [1.5, 3], 1000, "fao_clarias", "high"),
+        feed: feed("4–6 mm floating pellet", [30, 35], [2, 2], [1.5, 3], "fao_clarias", "high"),
         density: { pond: dn(5, 10, 15, "fao_clarias", "high"), tank: dn(50, 100, 200, "fao_clarias", "medium"), cage: dn(50, 100, 150, "fao_clarias", "low"), biofloc: dn(50, 100, 150, "avnimelech", "medium") },
       },
       broodstock: {
-        feed: feed("Broodstock pellet", [35, 40], [2, 2], [1, 2], 1500, "fao_clarias", "medium"),
+        feed: feed("Broodstock pellet", [35, 40], [2, 2], [1, 2], "fao_clarias", "medium"),
         density: { pond: dn(0.5, 1, 2, "fao_clarias", "medium"), tank: dn(3, 5, 10, "fao_clarias", "low"), cage: null, biofloc: null },
       },
     },
@@ -223,23 +220,23 @@ export const speciesData: Record<Species, SpeciesEntry> = {
     },
     stages: {
       fry: {
-        feed: feed("Fine powder + natural food (zooplankton)", [40, 45], [4, 6], [10, 15], 0.5, "fao_carp", "high"),
+        feed: feed("Fine powder + natural food (zooplankton)", [40, 45], [4, 6], [10, 15], "fao_carp", "high"),
         density: { pond: dn(50, 100, 200, "fao_carp", "high"), tank: dn(50, 100, 200, "fao_carp", "low"), cage: null, biofloc: null },
       },
       fingerling: {
-        feed: feed("Crumble / 1–2 mm sinking pellet", [30, 35], [3, 4], [5, 8], 20, "fao_carp", "high"),
+        feed: feed("Crumble / 1–2 mm sinking pellet", [30, 35], [3, 4], [5, 8], "fao_carp", "high"),
         density: { pond: dn(5, 10, 20, "fao_carp", "high"), tank: dn(20, 40, 60, "fao_carp", "low"), cage: dn(20, 40, 60, "fao_carp", "low"), biofloc: null },
       },
       juvenile: {
-        feed: feed("2–3 mm sinking pellet", [28, 32], [2, 3], [3, 5], 100, "fao_carp", "high"),
+        feed: feed("2–3 mm sinking pellet", [28, 32], [2, 3], [3, 5], "fao_carp", "high"),
         density: { pond: dn(1, 3, 5, "fao_carp", "medium"), tank: dn(10, 20, 30, "fao_carp", "low"), cage: dn(15, 30, 50, "fao_carp", "medium"), biofloc: null },
       },
       growout: {
-        feed: feed("3–5 mm sinking/floating pellet", [25, 30], [2, 2], [1.5, 3], 1000, "fao_carp", "high"),
+        feed: feed("3–5 mm sinking/floating pellet", [25, 30], [2, 2], [1.5, 3], "fao_carp", "high"),
         density: { pond: dn(0.5, 1, 2, "fao_carp", "high"), tank: dn(5, 15, 25, "fao_carp", "low"), cage: dn(15, 30, 50, "fao_carp", "medium"), biofloc: null },
       },
       broodstock: {
-        feed: feed("Broodstock pellet", [28, 30], [1, 2], [1, 2], 2000, "fao_carp", "medium"),
+        feed: feed("Broodstock pellet", [28, 30], [1, 2], [1, 2], "fao_carp", "medium"),
         density: { pond: dn(0.1, 0.2, 0.3, "fao_carp", "medium"), tank: null, cage: null, biofloc: null },
       },
     },
@@ -255,23 +252,23 @@ export const speciesData: Record<Species, SpeciesEntry> = {
     },
     stages: {
       fry: {
-        feed: feed("Rice bran + oil cake powder or starter powder", [35, 40], [4, 6], [8, 12], 0.5, "fao_rohu", "medium"),
+        feed: feed("Rice bran + oil cake powder or starter powder", [35, 40], [4, 6], [8, 12], "fao_rohu", "medium"),
         density: { pond: dn(50, 100, 200, "fao_rohu", "high"), tank: null, cage: null, biofloc: null },
       },
       fingerling: {
-        feed: feed("Crumble / 1–2 mm sinking pellet", [30, 35], [3, 4], [5, 8], 20, "fao_rohu", "medium"),
+        feed: feed("Crumble / 1–2 mm sinking pellet", [30, 35], [3, 4], [5, 8], "fao_rohu", "medium"),
         density: { pond: dn(5, 10, 15, "fao_rohu", "high"), tank: null, cage: null, biofloc: null },
       },
       juvenile: {
-        feed: feed("2–3 mm sinking pellet", [28, 32], [2, 3], [3, 5], 100, "fao_rohu", "medium"),
+        feed: feed("2–3 mm sinking pellet", [28, 32], [2, 3], [3, 5], "fao_rohu", "medium"),
         density: { pond: dn(1, 2, 3, "fao_rohu", "medium"), tank: null, cage: dn(15, 25, 40, "fao_rohu", "low"), biofloc: null },
       },
       growout: {
-        feed: feed("3–4 mm sinking/floating pellet", [25, 30], [2, 2], [1.5, 3], 800, "fao_rohu", "high"),
+        feed: feed("3–4 mm sinking/floating pellet", [25, 30], [2, 2], [1.5, 3], "fao_rohu", "high"),
         density: { pond: dn(0.3, 0.6, 1, "fao_rohu", "high"), tank: null, cage: dn(10, 20, 30, "fao_rohu", "low"), biofloc: null },
       },
       broodstock: {
-        feed: feed("Broodstock pellet", [25, 30], [1, 2], [1, 2], 1500, "fao_rohu", "medium"),
+        feed: feed("Broodstock pellet", [25, 30], [1, 2], [1, 2], "fao_rohu", "medium"),
         density: { pond: dn(0.1, 0.15, 0.25, "fao_rohu", "medium"), tank: null, cage: null, biofloc: null },
       },
     },
@@ -287,23 +284,23 @@ export const speciesData: Record<Species, SpeciesEntry> = {
     },
     stages: {
       fry: {
-        feed: feed("Natural food (lab-lab) + fine powder", [40, 45], [4, 6], [10, 15], 0.5, "fao_milkfish", "medium"),
+        feed: feed("Natural food (lab-lab) + fine powder", [40, 45], [4, 6], [10, 15], "fao_milkfish", "medium"),
         density: { pond: dn(20, 50, 100, "fao_milkfish", "medium"), tank: dn(50, 100, 150, "fao_milkfish", "low"), cage: null, biofloc: null },
       },
       fingerling: {
-        feed: feed("Crumble / 1–2 mm pellet + natural food", [30, 35], [3, 4], [5, 8], 10, "fao_milkfish", "medium"),
+        feed: feed("Crumble / 1–2 mm pellet + natural food", [30, 35], [3, 4], [5, 8], "fao_milkfish", "medium"),
         density: { pond: dn(2, 5, 10, "fao_milkfish", "medium"), tank: null, cage: null, biofloc: null },
       },
       juvenile: {
-        feed: feed("2–3 mm floating pellet", [27, 30], [3, 3], [3, 5], 100, "fao_milkfish", "medium"),
+        feed: feed("2–3 mm floating pellet", [27, 30], [3, 3], [3, 5], "fao_milkfish", "medium"),
         density: { pond: dn(1, 2, 3, "fao_milkfish", "medium"), tank: null, cage: dn(15, 30, 50, "fao_milkfish", "low"), biofloc: null },
       },
       growout: {
-        feed: feed("3–4 mm floating pellet", [24, 28], [2, 3], [2, 4], 350, "fao_milkfish", "high"),
+        feed: feed("3–4 mm floating pellet", [24, 28], [2, 3], [2, 4], "fao_milkfish", "high"),
         density: { pond: dn(0.2, 0.5, 2, "fao_milkfish", "high"), tank: null, cage: dn(10, 30, 40, "fao_milkfish", "medium"), biofloc: null },
       },
       broodstock: {
-        feed: feed("Broodstock pellet", [36, 40], [2, 2], [1.5, 2], 3000, "fao_milkfish", "medium"),
+        feed: feed("Broodstock pellet", [36, 40], [2, 2], [1.5, 2], "fao_milkfish", "medium"),
         density: { pond: null, tank: dn(0.5, 1, 1.5, "fao_milkfish", "low"), cage: dn(0.5, 1, 1.5, "fao_milkfish", "medium"), biofloc: null },
       },
     },

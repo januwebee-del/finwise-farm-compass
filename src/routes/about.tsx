@@ -28,8 +28,8 @@ function About() {
           <li>Volume (m³) = length × width × water depth (or area × depth)</li>
           <li>Pond density (fish/m²) = density (fish/m³) × depth</li>
           <li>Stocking capacity (fish) = density × volume</li>
-          <li>Biomass (kg) = capacity × target weight at the end of the stage</li>
-          <li>Daily feed (kg) = biomass × feeding rate (% body weight/day)</li>
+          <li>Daily feed (kg) = number of fish × average fish weight you enter × feeding rate (% body weight/day)</li>
+          <li>Feed per meal = daily feed ÷ meals per day</li>
         </ul>
       </section>
       <section className="rounded-2xl border bg-card p-4">
@@ -38,6 +38,7 @@ function About() {
           <li><b>Optimal</b> ranges give good growth and survival; <b>tolerance limits</b> are survivable only for short periods or with strong aeration and water exchange.</li>
           <li>Water quality targets apply to the species across all life stages; ammonia refers to un-ionised NH₃.</li>
           <li>Densities assume monoculture with formulated feed. Polyculture (e.g. rohu with other carps) needs lower individual densities.</li>
+          <li>Feeding recommendations follow the life stage: young fish get finer, higher-protein feed more often; rates fall as fish grow. Sample-weigh your fish to keep the daily amount accurate.</li>
           <li>Each value shows a confidence level: high (consistent across major sources), medium (one major source or regional variation), low (limited trials).</li>
           <li>Where no verified data exists for a combination, AquaWise does not estimate and advises consulting an extension officer.</li>
         </ul>

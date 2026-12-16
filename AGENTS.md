@@ -35,3 +35,5 @@ use the editor.
 - Formulas live in src/lib/calc.ts and are covered by src/test/calc.test.ts; why: keep math testable and separate from UI.
 - Form passes inputs to /results via URL search params; no backend or auth; why: user asked for a simple frontend-only app.
 - Saved farm cycles are stored in browser localStorage via src/lib/cycles.ts (grouped by free-text folder); why: app stays backend-free.
+- `/` is the dashboard (summary of saved cycles); the input form lives at /calculator; why: user asked for a dashboard as the home screen.
+- Daily feed is computed only from the farmer's own fish count and average weight (dailyFeedKg), never from an assumed target weight; why: user removed the assumed-biomass figure.

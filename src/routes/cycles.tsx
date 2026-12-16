@@ -16,7 +16,7 @@ function Cycles() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">Saved farm cycles</h1>
-      {groups.length === 0 && <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">No saved cycles yet. Get recommendations, then tap "Save this cycle".</p>}
+      {groups.length === 0 && <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">No saved cycles yet. <Link to="/calculator" className="font-medium text-primary underline">Open the calculator</Link>, get recommendations, then tap "Save this cycle".</p>}
       {groups.map(([folder, list]) => (
         <section key={folder} className="rounded-2xl border bg-card p-4 shadow-xs">
           <h2 className="mb-2 flex items-center gap-2 font-semibold text-primary"><Folder className="size-5" />{folder} <span className="text-xs font-normal text-muted-foreground">({list.length})</span></h2>

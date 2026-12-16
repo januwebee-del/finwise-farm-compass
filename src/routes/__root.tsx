@@ -132,8 +132,9 @@ function RootComponent() {
           <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
             <Fish className="size-5" aria-hidden /> AquaWise
           </Link>
-          <div className="flex gap-4 text-sm font-medium">
-            <Link to="/" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }} activeOptions={{ exact: true }}>Calculator</Link>
+          <div className="flex gap-3.5 text-sm font-medium">
+            <Link to="/" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }} activeOptions={{ exact: true }}>Home</Link>
+            <Link to="/calculator" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }}>Calculator</Link>
             <Link to="/cycles" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }}>Saved</Link>
             <Link to="/about" className="opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 underline underline-offset-4" }}>About</Link>
           </div>

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
-import { AlertTriangle, ArrowLeft, FolderPlus, Droplets, Fish, Info, Lightbulb, Scale, Utensils } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarRange, FolderPlus, Droplets, Fish, Info, Lightbulb, Scale, Utensils } from "lucide-react";
 import type { ReactNode } from "react";
 import { computeResults } from "@/lib/calc";
+import { FeedCalculator } from "@/components/FeedCalculator";
 import { SaveCycle } from "@/components/SaveCycle";
 import { fmtRange } from "@/lib/format";
 import {
@@ -77,12 +78,12 @@ function Results() {
     return (
       <div className="rounded-2xl border bg-card p-6 text-center">
         <p className="font-medium">Some inputs are missing or invalid.</p>
-        <Link to="/" className="mt-3 inline-block font-medium text-primary underline">Back to the form</Link>
+        <Link to="/calculator" className="mt-3 inline-block font-medium text-primary underline">Back to the form</Link>
       </div>
     );
   }
   const species: Species = s.species, stage: Stage = s.stage, system: System = s.system, purpose: Purpose = s.purpose;
-  const { water, feed, stocking } = computeResults({ species, stage, system, purpose, volume: s.volume, depth: s.depth });
+  const { water, feed, feedByStage, stocking } = computeResults({ species, stage, system, purpose, volume: s.volume, depth: s.depth });
 
   const warnings: string[] = [];
   if (!stocking) warnings.push(`No verified stocking guideline for ${LABELS.stage[stage].toLowerCase()} ${LABELS.species[species].split(" (")[0]} in ${LABELS.system[system].toLowerCase()} systems.`);
@@ -93,7 +94,7 @@ function Results() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm font-medium text-primary"><ArrowLeft className="size-4" />Edit inputs</Link>
+      <Link to="/calculator" className="inline-flex items-center gap-1 text-sm font-medium text-primary"><ArrowLeft className="size-4" />Edit inputs</Link>
       <div className="rounded-2xl bg-ocean p-4 text-primary-foreground">
         <h1 className="text-xl font-bold">{LABELS.species[species].split(" (")[0]} · {LABELS.stage[stage]}</h1>
         <p className="mt-1 text-sm opacity-90">{LABELS.system[system]} · {fmtRange({ min: s.volume, max: s.volume }, "m³")} · depth {s.depth} m · {LABELS.purpose[purpose]}</p>
@@ -118,8 +119,7 @@ function Results() {
         {stocking ? (
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div><dt className="text-muted-foreground">Fish to stock</dt><dd className="text-lg font-semibold">{fmtRange(stocking.capacity)}</dd></div>
-            <div><dt className="text-muted-foreground">Biomass at {fmtRange(feed.targetWeight.optimal, "g")}</dt><dd className="text-lg font-semibold">{fmtRange(stocking.biomass, "kg")}</dd></div>
-            <div className="col-span-2"><dt className="text-muted-foreground">Daily feed at that weight</dt><dd className="text-lg font-semibold">{fmtRange(stocking.dailyFeed, "kg/day")}</dd></div>
+            <div><dt className="text-muted-foreground">Upper limit</dt><dd className="text-lg font-semibold">{fmtRange(stocking.capacityMax, "fish")}</dd></div>
           </dl>
         ) : <NoData />}
       </Card>
@@ -133,11 +133,26 @@ function Results() {
         <Row label="Salinity" g={water.salinity} unit="ppt" />
       </Card>
 
-      <Card icon={<Utensils className="size-5" />} title="Feeding">
+      <Card icon={<Utensils className="size-5" />} title={`Feeding plan · ${LABELS.stage[stage]}`}>
         <p className="text-sm"><span className="text-muted-foreground">Feed type:</span> <b>{feed.feedType}</b></p>
         <Row label="Crude protein" g={feed.protein} unit="%" />
         <Row label="Feeding frequency" g={feed.frequency} unit="times/day" />
         <Row label="Feeding rate" g={feed.rate} unit="% BW/day" />
+        <FeedCalculator rate={feed.rate.optimal} frequency={feed.frequency.optimal} />
+      </Card>
+
+      <Card icon={<CalendarRange className="size-5" />} title="Feeding by life stage">
+        <p className="mb-2 text-sm text-muted-foreground">How feeding changes as your {(LABELS.species[species].split(" (")[0] ?? "fish").toLowerCase()} grow.</p>
+        <ol className="space-y-2">
+          {feedByStage.map(({ stage: st, feed: f }) => (
+            <li key={st} aria-current={st === stage ? "step" : undefined} className={"rounded-lg border px-3 py-2 text-sm " + (st === stage ? "border-primary bg-secondary" : "bg-card")}>
+              <p className="font-semibold">{LABELS.stage[st]}{st === stage && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Current stage</span>}</p>
+              <p className="mt-0.5">{f.feedType}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Protein {fmtRange(f.protein.optimal, "%")} · {fmtRange(f.frequency.optimal, "meals/day")} · {fmtRange(f.rate.optimal, "% body weight/day")}</p>
+            </li>
+          ))}
+        </ol>
+        <Meta g={feed.rate} />
       </Card>
 
       <Card icon={<Lightbulb className="size-5" />} title="Management tips">
