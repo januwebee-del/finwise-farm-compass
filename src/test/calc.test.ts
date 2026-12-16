@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeResults, cycleDay, dailyFeedKg, volumeFromDims } from "../lib/calc";
+import { checkReading, computeResults, cycleDay, dailyFeedKg, volumeFromDims } from "../lib/calc";
 
 describe("AquaWise calculations", () => {
   it("volume = L × W × depth", () => {
@@ -31,5 +31,17 @@ describe("AquaWise calculations", () => {
   it("no verified data returns no stocking estimate", () => {
     const r = computeResults({ species: "rohu", stage: "growout", system: "biofloc", purpose: "commercial", volume: 50, depth: 1 });
     expect(r.stocking).toBeNull();
+  });
+  it("water reading is good inside optimal, caution inside tolerance, danger beyond it", () => {
+    const { water } = computeResults({ species: "nile_tilapia", stage: "growout", system: "pond", purpose: "commercial", volume: 100, depth: 2 });
+    // temperature optimal 25–30, tolerance 12–40
+    expect(checkReading(28, water.temperature)).toBe("good");
+    expect(checkReading(35, water.temperature)).toBe("caution");
+    expect(checkReading(45, water.temperature)).toBe("danger");
+    // dissolved oxygen optimal ≥ 5, tolerance ≥ 3
+    expect(checkReading(4, water.dissolvedOxygen)).toBe("caution");
+    expect(checkReading(2, water.dissolvedOxygen)).toBe("danger");
+    // ammonia optimal ≤ 0.05, tolerance ≤ 0.2
+    expect(checkReading(0.1, water.ammonia)).toBe("caution");
   });
 });

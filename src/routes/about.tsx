@@ -29,6 +29,7 @@ function About() {
           <li>Pond density (fish/m²) = density (fish/m³) × depth</li>
           <li>Stocking capacity (fish) = density × volume</li>
           <li>Daily feed (kg) = number of fish × average fish weight you enter × feeding rate (% body weight/day)</li>
+          <li>Water reading check: <b>Good</b> = inside the optimal range; <b>Caution</b> = outside optimal but within the tolerance limit; <b>Danger</b> = beyond the tolerance limit</li>
           <li>Feed per meal = daily feed ÷ meals per day</li>
         </ul>
       </section>

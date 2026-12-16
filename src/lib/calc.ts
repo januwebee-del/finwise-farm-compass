@@ -30,6 +30,14 @@ export function cycleDay(startDate: string, now: Date): number | null {
   return d >= 1 ? d : null;
 }
 
+export type ReadingStatus = "good" | "caution" | "danger";
+const within = (v: number, rg: Range) => (rg.min === undefined || v >= rg.min) && (rg.max === undefined || v <= rg.max);
+/** Good = inside the optimal range; caution = outside optimal but inside the tolerance limit; danger = beyond the tolerance limit. */
+export function checkReading(value: number, g: Guideline): ReadingStatus {
+  if (within(value, g.optimal)) return "good";
+  return within(value, g.tolerance) ? "caution" : "danger";
+}
+
 export function computeResults(input: FarmInput) {
   const entry = speciesData[input.species];
   const stage = entry.stages[input.stage];

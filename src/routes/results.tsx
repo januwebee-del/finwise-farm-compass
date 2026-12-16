@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
-import { AlertTriangle, ArrowLeft, CalendarRange, FolderPlus, Droplets, Fish, Info, Lightbulb, Scale, Utensils } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ClipboardCheck, CalendarRange, FolderPlus, Droplets, Fish, Info, Lightbulb, Scale, Utensils } from "lucide-react";
 import type { ReactNode } from "react";
 import { computeResults } from "@/lib/calc";
 import { FeedCalculator } from "@/components/FeedCalculator";
+import { WaterChecker } from "@/components/WaterChecker";
 import { SaveCycle } from "@/components/SaveCycle";
 import { fmtRange } from "@/lib/format";
 import {
@@ -131,6 +132,10 @@ function Results() {
         <Row label="Ammonia (un-ionised NH₃)" g={water.ammonia} unit="mg/L" />
         <Row label="Nitrite (NO₂⁻)" g={water.nitrite} unit="mg/L" />
         <Row label="Salinity" g={water.salinity} unit="ppt" />
+      </Card>
+
+      <Card icon={<ClipboardCheck className="size-5" />} title="Check your water readings">
+        <WaterChecker water={water} />
       </Card>
 
       <Card icon={<Utensils className="size-5" />} title={`Feeding plan · ${LABELS.stage[stage]}`}>
